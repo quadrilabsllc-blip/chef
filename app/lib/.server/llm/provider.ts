@@ -5,6 +5,7 @@ import { createXai } from '@ai-sdk/xai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createVertex } from '@ai-sdk/google-vertex';
 import { createOpenAI } from '@ai-sdk/openai';
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { awsCredentialsProvider } from '@vercel/functions/oidc';
 import { captureException } from '@sentry/remix';
 import { logger } from 'chef-agent/utils/logger';
@@ -40,6 +41,10 @@ export function modelForProvider(provider: ModelProvider, modelChoice: string | 
       return 'gpt-5';
     }
 
+    if (modelChoice === 'qwen3-coder-plus') {
+      return 'qwen3-coder-plus';
+    }
+
     return modelChoice;
   }
   switch (provider) {
@@ -53,6 +58,10 @@ export function modelForProvider(provider: ModelProvider, modelChoice: string | 
       return getEnv('XAI_MODEL') || 'grok-3-mini';
     case 'Google':
       return getEnv('GOOGLE_MODEL') || 'gemini-2.5-pro';
+    case 'Qwen':
+      return getEnv('QWEN_MODEL') || 'qwen3-coder-plus';
+    case 'CustomOpenAI':
+      return getEnv('CUSTOM_OPENAI_MODEL') || getEnv('OPENAI_MODEL') || 'gpt-4';
     default: {
       const _exhaustiveCheck: never = provider;
       throw new Error(`Unknown provider: ${_exhaustiveCheck}`);
@@ -215,6 +224,36 @@ export function getProvider(
       provider = {
         model: anthropic(model),
         maxTokens: anthropicMaxTokens(modelChoice),
+      };
+      break;
+    }
+    case 'Qwen': {
+      // Use the openai-compatible provider for Qwen
+      model = modelForProvider(modelProvider, modelChoice) || getEnv('QWEN_MODEL') || 'qwen3-coder-plus';
+      const qwen = createOpenAICompatible({
+        name: 'qwen',
+        baseURL: getEnv('QWEN_BASE_URL') || getEnv('OPENAI_BASE_URL') || 'https://portal.qwen.ai/v1',
+        apiKey: userApiKey || getEnv('QWEN_API_KEY') || getEnv('OPENAI_API_KEY'),
+        fetch: userApiKey ? userKeyApiFetch('Qwen') : fetch,
+      });
+      provider = {
+        model: qwen(model),
+        maxTokens: 32768, // Qwen models typically support this token limit
+      };
+      break;
+    }
+    case 'CustomOpenAI': {
+      // Use the openai-compatible provider for custom endpoints
+      model = modelForProvider(modelProvider, modelChoice) || getEnv('CUSTOM_OPENAI_MODEL') || 'gpt-4';
+      const customOpenAI = createOpenAICompatible({
+        name: 'custom-openai',
+        baseURL: getEnv('CUSTOM_OPENAI_BASE_URL') || getEnv('OPENAI_BASE_URL') || 'https://api.openai.com/v1',
+        apiKey: userApiKey || getEnv('CUSTOM_OPENAI_API_KEY') || getEnv('OPENAI_API_KEY'),
+        fetch: userApiKey ? userKeyApiFetch('CustomOpenAI') : fetch,
+      });
+      provider = {
+        model: customOpenAI(model),
+        maxTokens: 32768, // Standard for most OpenAI-compatible models
       };
       break;
     }

@@ -10,7 +10,7 @@ import type { Doc } from '@convex/_generated/dataModel';
 import { captureMessage } from '@sentry/remix';
 import { useLaunchDarkly } from '~/lib/hooks/useLaunchDarkly';
 
-export type ModelProvider = 'openai' | 'google' | 'xai' | 'anthropic' | 'auto';
+export type ModelProvider = 'openai' | 'google' | 'xai' | 'anthropic' | 'auto' | 'qwen' | 'customOpenAI';
 
 export function displayModelProviderName(provider: ModelProvider) {
   switch (provider) {
@@ -24,6 +24,10 @@ export function displayModelProviderName(provider: ModelProvider) {
       return 'Anthropic';
     case 'auto':
       return 'Anthropic';
+    case 'qwen':
+      return 'Qwen';
+    case 'customOpenAI':
+      return 'Custom OpenAI';
     default: {
       const exhaustiveCheck: never = provider;
       throw new Error(`Unknown model provider: ${exhaustiveCheck}`);
@@ -58,6 +62,8 @@ const providerToIcon: Record<string, React.ReactNode> = {
       />
     </svg>
   ),
+  qwen: svgIcon('/icons/qwen.svg'),
+  customOpenAI: <KeyIcon className="size-4" />,
 };
 
 export const models: Partial<
@@ -113,6 +119,18 @@ export const models: Partial<
   'gpt-4.1-mini': {
     name: 'GPT-4.1 Mini',
     provider: 'openai',
+    requireKey: true,
+  },
+  'qwen-3-coder-plus': {
+    name: 'Qwen 3 Coder Plus',
+    provider: 'qwen',
+    recommended: false,
+    requireKey: true,
+  },
+  'custom-openai': {
+    name: 'Custom OpenAI Endpoint',
+    provider: 'customOpenAI',
+    recommended: false,
     requireKey: true,
   },
 } as const;

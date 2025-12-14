@@ -61,6 +61,13 @@ export function ApiKeyCard() {
     });
   };
 
+  const validateQwenApiKey = async (apiKey: string) => {
+    // Using OpenAI validation since Qwen is OpenAI-compatible
+    return await convex.action(api.apiKeys.validateOpenaiApiKey, {
+      apiKey,
+    });
+  };
+
   return (
     <div className="rounded-lg border bg-bolt-elements-background-depth-1 shadow-sm">
       <div className="p-6">
@@ -150,13 +157,31 @@ export function ApiKeyCard() {
             value={apiKey?.xai || ''}
             onValidate={validateXaiApiKey}
           />
+
+          <ApiKeyItem
+            label="Qwen API key"
+            description={
+              <a
+                href="https://portal.qwen.ai/apikeys"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-content-link hover:underline"
+              >
+                See instructions for generating a Qwen API key
+              </a>
+            }
+            isLoading={apiKey === undefined}
+            keyType="qwen"
+            value={apiKey?.qwen || ''}
+            onValidate={validateOpenaiApiKey} // Using OpenAI validation since Qwen is OpenAI-compatible
+          />
         </div>
       </div>
     </div>
   );
 }
 
-type KeyType = 'anthropic' | 'google' | 'openai' | 'xai';
+type KeyType = 'anthropic' | 'google' | 'openai' | 'xai' | 'qwen';
 
 function ApiKeyItem({
   label,
@@ -241,6 +266,10 @@ function ApiKeyItem({
           await convex.mutation(api.apiKeys.deleteXaiApiKeyForCurrentMember);
           toast.success('xAI API key removed', { id: 'xai-removed' });
           break;
+        case 'qwen':
+          await convex.mutation(api.apiKeys.deleteQwenApiKeyForCurrentMember);
+          toast.success('Qwen API key removed', { id: 'qwen-removed' });
+          break;
       }
     } catch (error) {
       captureException(error);
@@ -279,6 +308,9 @@ function ApiKeyItem({
           break;
         case 'xai':
           apiKeyMutation.xai = cleanApiKey(newKeyValue);
+          break;
+        case 'qwen':
+          apiKeyMutation.qwen = cleanApiKey(newKeyValue);
           break;
       }
 

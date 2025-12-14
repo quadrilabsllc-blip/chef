@@ -34,13 +34,16 @@ export function MissingApiKey({ provider, requireKey, resetDisableChatMessage }:
       const apiKey = await convex.query(api.apiKeys.apiKeyForCurrentMember);
 
       const apiKeyMutation: Doc<'convexMembers'>['apiKey'] = {
-        preference: apiKey?.preference || ('quotaExhausted' as 'always' | 'quotaExhausted'),
+        preference: apiKey?.preference || 'quotaExhausted',
         value: apiKey?.value || undefined,
         openai: apiKey?.openai || undefined,
         xai: apiKey?.xai || undefined,
         google: apiKey?.google || undefined,
+        qwen: apiKey?.qwen || undefined,
+        customOpenAI: apiKey?.customOpenAI || undefined,
       };
 
+      // Update the API key based on the provider
       switch (provider) {
         case 'anthropic':
           apiKeyMutation.value = newKeyValue.trim();
@@ -53,6 +56,16 @@ export function MissingApiKey({ provider, requireKey, resetDisableChatMessage }:
           break;
         case 'xai':
           apiKeyMutation.xai = newKeyValue.trim();
+          break;
+        case 'qwen':
+          apiKeyMutation.qwen = newKeyValue.trim();
+          break;
+        case 'customOpenAI':
+          apiKeyMutation.customOpenAI = {
+            apiKey: newKeyValue.trim(),
+            baseURL: process.env.CUSTOM_OPENAI_BASE_URL || 'https://api.openai.com/v1',
+            model: process.env.CUSTOM_OPENAI_MODEL || 'gpt-4'
+          };
           break;
         case 'auto':
           if (useGeminiAuto) {

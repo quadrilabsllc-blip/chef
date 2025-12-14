@@ -10,6 +10,13 @@ real-time UIs, and background workflows. If you want to check out the secret sau
 
 Chef's capabilities are enabled by being built on top of [Convex](https://convex.dev), the open-source reactive database designed to make life easy for web app developers. The "magic" in Chef is just the fact that it's using Convex's APIs, which are an ideal fit for codegen.
 
+Chef now supports custom model endpoints including:
+- Qwen models from Alibaba Cloud
+- Any OpenAI-compatible API service
+- Self-hosted models with OpenAI-compatible APIs
+
+For authentication, Chef uses WorkOS which enables OAuth integration with various providers including Qwen. See [docs/custom-models.md](./docs/custom-models.md) for detailed configuration instructions.
+
 Development of the Chef is led by the Convex team. We
 [welcome bug fixes](./CONTRIBUTING.md) and
 [love receiving feedback](https://discord.gg/convex).
@@ -83,6 +90,24 @@ GOOGLE_API_KEY=<your api key>
 OPENAI_API_KEY=<your api key>
 XAI_API_KEY=<your api key>
 ```
+
+### Custom Model Endpoints
+
+Chef now supports custom model endpoints including Qwen and other OpenAI-compatible services:
+
+```env
+# Qwen Configuration
+QWEN_API_KEY=<your qwen api key>
+QWEN_BASE_URL=https://portal.qwen.ai/v1
+QWEN_MODEL=qwen3-coder-plus
+
+# Custom OpenAI-Compatible Endpoint Configuration
+CUSTOM_OPENAI_API_KEY=<your custom api key>
+CUSTOM_OPENAI_BASE_URL=<your custom endpoint>
+CUSTOM_OPENAI_MODEL=<your model name>
+```
+
+See [docs/custom-models.md](./docs/custom-models.md) for detailed configuration instructions.
 
 Note: You can also add your own API keys through the Chef settings page.
 

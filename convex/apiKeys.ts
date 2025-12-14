@@ -171,11 +171,14 @@ export const validateAnthropicApiKey = action({
       throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
     }
 
+    // Clean the API key to ensure it's properly formatted
+    const cleanApiKey = args.apiKey.trim();
+    
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": args.apiKey,
+        "x-api-key": cleanApiKey,
       },
     });
 
@@ -196,11 +199,14 @@ export const validateOpenaiApiKey = action({
       throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
     }
 
+    // Clean the API key to ensure it's properly formatted
+    const cleanApiKey = args.apiKey.trim();
+    
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${args.apiKey}`,
+        "Authorization": `Bearer ${cleanApiKey}`,
       },
     });
 
@@ -221,12 +227,41 @@ export const validateGoogleApiKey = action({
       throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
     }
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${args.apiKey}`);
-
+    // Clean the API key to ensure it's properly formatted
+    const cleanApiKey = args.apiKey.trim();
+    
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${cleanApiKey}`);
+ 
     if (response.status === 400) {
       return false;
     }
     return true;
+  },
+});
+
+export const deleteQwenApiKeyForCurrentMember = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
+    }
+
+    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
+
+    if (!existingMember) {
+      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
+    }
+    if (!existingMember.apiKey) {
+      return;
+    }
+    await ctx.db.patch(existingMember._id, {
+      apiKey: {
+        ...existingMember.apiKey,
+        qwen: undefined,
+      },
+    });
   },
 });
 
@@ -240,13 +275,43 @@ export const validateXaiApiKey = action({
       throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
     }
 
+    // Clean the API key to ensure it's properly formatted
+    const cleanApiKey = args.apiKey.trim();
+    
     const response = await fetch("https://api.x.ai/v1/models", {
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${args.apiKey}`,
+        "Authorization": `Bearer ${cleanApiKey}`,
       },
     });
     if (response.status === 400) {
+      return false;
+    }
+    return true;
+  },
+});
+
+export const validateQwenApiKey = action({
+  args: {
+    apiKey: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) {
+      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
+    }
+
+    // Clean the API key to ensure it's properly formatted
+    const cleanApiKey = args.apiKey.trim();
+    
+    const response = await fetch("https://portal.qwen.ai/v1/models", {
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${cleanApiKey}`,
+      },
+    });
+    
+    if (response.status === 401) {
       return false;
     }
     return true;

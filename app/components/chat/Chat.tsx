@@ -195,7 +195,7 @@ export const Chat = memo(
 
         // Map models to their respective providers
         const MODEL_TO_PROVIDER_MAP: {
-          [K in ModelSelection]: { providerName: ModelProvider; apiKeyField: 'value' | 'openai' | 'xai' | 'google' };
+          [K in ModelSelection]: { providerName: ModelProvider; apiKeyField: 'value' | 'openai' | 'xai' | 'google' | 'qwen' | 'customOpenAI' };
         } = {
           auto: { providerName: 'anthropic', apiKeyField: 'value' },
           'claude-4-sonnet': { providerName: 'anthropic', apiKeyField: 'value' },
@@ -206,6 +206,8 @@ export const Chat = memo(
           'gemini-2.5-pro': { providerName: 'google', apiKeyField: 'google' },
           'claude-3-5-haiku': { providerName: 'anthropic', apiKeyField: 'value' },
           'gpt-4.1-mini': { providerName: 'openai', apiKeyField: 'openai' },
+          'qwen-3-coder-plus': { providerName: 'qwen', apiKeyField: 'qwen' },
+          'custom-openai': { providerName: 'customOpenAI', apiKeyField: 'customOpenAI' },
         };
 
         // Get provider info for the current model
@@ -213,7 +215,13 @@ export const Chat = memo(
 
         // Check if the API key for this provider is missing
         const keyValue = apiKey?.[providerInfo.apiKeyField];
-        if (!keyValue || keyValue.trim() === '') {
+        
+        // Handle the case where customOpenAI field is an object
+        if (typeof keyValue === 'string') {
+          if (!keyValue || keyValue.trim() === '') {
+            return { hasMissingKey: true, provider: providerInfo.providerName, requireKey };
+          }
+        } else if (keyValue === undefined || keyValue === null) {
           return { hasMissingKey: true, provider: providerInfo.providerName, requireKey };
         }
 
@@ -322,6 +330,12 @@ export const Chat = memo(
         } else if (modelSelection === 'gpt-5') {
           modelProvider = 'OpenAI';
           modelChoice = 'gpt-5';
+        } else if (modelSelection === 'qwen-3-coder-plus') {
+          modelProvider = 'Qwen';
+          modelChoice = 'qwen3-coder-plus';
+        } else if (modelSelection === 'custom-openai') {
+          modelProvider = 'CustomOpenAI';
+          modelChoice = 'gpt-4';
         } else {
           const _exhaustiveCheck: never = modelSelection;
           throw new Error(`Unknown model: ${_exhaustiveCheck}`);

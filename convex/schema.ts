@@ -10,6 +10,12 @@ export const apiKeyValidator = v.object({
   openai: v.optional(v.string()),
   xai: v.optional(v.string()),
   google: v.optional(v.string()),
+  qwen: v.optional(v.string()),
+  customOpenAI: v.optional(v.object({
+    apiKey: v.optional(v.string()),
+    baseURL: v.optional(v.string()),
+    model: v.optional(v.string()),
+  })),
 });
 
 // A stable-enough way to store token usage.
@@ -240,4 +246,22 @@ export default defineSchema({
   })
     .index("name", ["name"])
     .index("isDone", ["isDone"]),
+  
+  /*
+   * Traffic data for monitoring API usage and performance
+   */
+  traffic: defineTable({
+    timestamp: v.number(),
+    endpoint: v.string(),
+    userId: v.optional(v.id("sessions")),
+    userAgent: v.optional(v.string()),
+    ip: v.optional(v.string()),
+    responseTime: v.optional(v.number()),
+    statusCode: v.optional(v.number()),
+    method: v.optional(v.string()),
+    size: v.optional(v.number()),
+  })
+    .index("byTimestamp", ["timestamp"])
+    .index("byEndpoint", ["endpoint"])
+    .index("byUserId", ["userId"]),
 });

@@ -28,6 +28,10 @@ export function hasApiKeySet(
       return !!apiKey.xai?.trim();
     case 'gemini-2.5-pro':
       return !!apiKey.google?.trim();
+    case 'qwen-3-coder-plus':
+      return !!apiKey.qwen?.trim();
+    case 'custom-openai':
+      return !!apiKey.customOpenAI?.apiKey?.trim();
     default: {
       const _exhaustiveCheck: never = modelSelection;
       return false;
